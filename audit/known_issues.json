@@ -1,0 +1,42 @@
+[
+  {
+    "id": "progress_vs_code",
+    "title": "当前进度与源码功能分开理解",
+    "detail": "用户最近明确要求按“只能进行固定航线飞行”的进度制作系统架构图。当前源码仍包含目标定位、生成投放航线与载荷控制，且三份 launch 的 attack_enabled 与 payload_bridge_enabled 默认均为 true。源码中存在相关功能，不等于已完成实机验证，也不等于当前桌面配置已切换成固定航线专用模式。"
+  },
+  {
+    "id": "missing_catkin",
+    "title": "这是源码快照，缺少完整 ROS 包工程",
+    "detail": "原目录未找到 package.xml、CMakeLists.txt 和 msg/VisionError.msg。视觉节点依赖 vision_uav.msg.VisionError，需沿用香橙派现有 vision_uav 工程和已生成消息。不能把本包描述为在空白环境中可直接 catkin_make 的完整项目。"
+  },
+  {
+    "id": "stale_service_launch",
+    "title": "自启动参考指向不存在的入口",
+    "detail": "deployment_reference/mission.service 和 start_uav_ov13855.sh 默认使用 vision_fullframe_rknn.launch，而当前归档只有 vision_ph.launch、vision.launch、vision_blue.launch。参考文件保留原样，不能据此声称其可直接启动这三套现行入口。"
+  },
+  {
+    "id": "startup_model_arg",
+    "title": "自启动脚本固定携带模型参数",
+    "detail": "参考脚本总是检查 RKNN_MODEL_PATH 并传入 model_path:=...。该参数只在 vision_ph.launch 中声明，红、蓝 launch 未声明，因此仅修改 ROS_LAUNCH_FILE 可能仍因未使用参数而启动失败。PX4_DEVICE 在脚本中用于等待设备，未作为 mavlink_device 参数传入 roslaunch。"
+  },
+  {
+    "id": "restart_semantics",
+    "title": "控制节点退出与服务重启不是同一件事",
+    "detail": "三份 launch 的主控制节点均为 respawn=false，未设置 required=true。参考 service 为 Restart=always、RestartSec=10，但只有 roslaunch/主服务进程结束才会触发该重启策略；控制节点单独退出时不能保证整项任务自动重启。"
+  },
+  {
+    "id": "historical_readme",
+    "title": "旧说明与现有文件有差异",
+    "detail": "historical/README_FIRST_original.md 仅保留历史背景。它对视觉窗口、入口颜色及部分投放参数的叙述与本次 launch 内容不完全一致，应以本包 README、配置快照和源码为准。alternate_versions 中的旧替代版本未作为现行版本打包。"
+  },
+  {
+    "id": "ph_heading",
+    "title": "PH 与数字版本的航向参数不同",
+    "detail": "红色和蓝色 launch 显式传入 attack_heading_tolerance_deg=180.0。PH launch 没有声明或传入这一项，PH 控制器的代码默认值为 20.0。不能把红、蓝版本的修改自动视为已经同步至 PH。"
+  },
+  {
+    "id": "model_training",
+    "title": "模型与模板资产的边界",
+    "detail": "已包括一个 54,797,046 字节的 task1_v4m_best.rknn 和 11 张数字模板。没有找到模型训练数据、训练工程、ONNX 或 PyTorch 权重。红、蓝方案使用模板匹配，调整模板与重新训练神经网络是不同工作。"
+  }
+]

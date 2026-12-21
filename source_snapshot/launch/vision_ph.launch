@@ -1,0 +1,299 @@
+<launch>
+  <!-- ================================================================
+       Runtime selection
+
+       Payload decision, attack selection and the main-controller actuator
+       bridge are enabled for real ros_request operation.  For a ground dry
+       run, override payload_bridge_enabled=false or select drop_backend=dry_run.
+       ================================================================ -->
+  <arg name="drop_decision_enabled" default="false" />
+  <arg name="payload_bridge_enabled" default="true" />
+  <arg name="attack_enabled" default="true" />
+  <arg name="attack_require_payload_ready" default="true" />
+  <arg name="drop_backend" default="ros_request" />
+  <arg name="start_vision" default="True" />
+  <!-- PX4 USB MAVLink connection.  Override mavlink_device with the stable
+       /dev/serial/by-id/... path reported by the deployed Orange Pi. -->
+  <arg name="mavlink_device"
+       default="/dev/serial/by-id/usb-CUAV_PX4_CUAV_7_Nano_0-if00" />
+  <arg name="mavlink_baud" default="921600" />
+  <arg name="model_path"
+       default="/home/orangepi/yolo_ws/src/vision_uav/scripts/task1_v4m_best.rknn" />
+  <arg name="yolo_conf" default="0.40" />
+  <arg name="output_confidence" default="0.50" />
+
+  <!-- Mission sequence numbers are PX4 mission seq values.  This is the only
+       mission-specific visual-waypoint setting; every retry and fallback
+       point is derived from it at runtime.  Override it when the mission
+       changes, for example vision_windows:="[[6,7],[12,13]]". -->
+  <arg name="takeoff_wp_seq" default="0" />
+  <arg name="vision_windows" default="[[2,3],[8,9]]" />
+
+  <!-- ================================================================
+       Fixed-wing virtual-line tracking
+
+       These arguments control how the main controller follows the line from
+       the previous waypoint to the current waypoint.  They may be changed
+       here or overridden on the roslaunch command line.
+
+       enabled:                true uses line tracking; false restores direct
+                               current-waypoint chasing.
+       lookahead:              nominal forward carrot distance in metres.
+       max_intercept_angle:    maximum line-capture angle in degrees.
+       min_length:             shorter legs fall back to direct waypoint mode.
+       pass_cross_track:       maximum cross-track error in metres when the
+                               aircraft has passed the waypoint plane.
+       ================================================================ -->
+  <arg name="navigation_line_tracking_enabled" default="true" />
+  <arg name="navigation_line_lookahead" default="40.0" />
+  <arg name="navigation_line_max_intercept_angle_deg" default="30.0" />
+  <arg name="navigation_line_min_length" default="10.0" />
+  <arg name="navigation_line_pass_cross_track" default="15.0" />
+
+  <!-- Target and calibrated release geometry. -->
+  <arg name="required_number" default="-1" />
+  <arg name="min_confidence" default="0.50" />
+  <arg name="dx_setpoint_px" default="0.0" />
+  <arg name="release_dy_px" default="0.0" />
+  <arg name="approach_direction" default="0" />
+  <!-- Extra distance added to the ballistic release point.  Positive means
+       earlier release; 3.0 opens the release gate about 3 m sooner. -->
+  <arg name="ballistic_release_lead" default="1.5" />
+  <arg name="attack_entry_distance" default="60.0" />
+  <arg name="attack_start_after_wp_seq" default="10" />
+  <arg name="attack_max_passes" default="2" />
+  <arg name="first_pass_max_cross_track" default="10.0" />
+  <arg name="first_pass_max_impact_error" default="6.0" />
+  <arg name="retry_pass_max_cross_track" default="100.0" />
+
+  <!-- PX4 generic actuator mapping.  Index 1 means
+       Peripheral via Actuator Set 1, not necessarily physical AUX1. -->
+  <arg name="payload_actuator_index" default="1" />
+  <arg name="payload_safe_value" default="-1.0" />
+  <arg name="payload_release_value" default="1.0" />
+
+  <!-- Optional because many deployments already start vision_node.py from a
+       systemd service.  Never run two copies against the same camera. -->
+  <node if="$(arg start_vision)"
+        pkg="vision_uav"
+        type="vision_node_fullframe_yolov8_time_synced.py"
+        name="vision_node"
+        output="screen"
+        respawn="false">
+    <!-- OV13855 connected to Orange Pi CAM2.  CAM2 is exposed by RKISP as
+         /dev/video11 on this system; it is not OpenCV camera index 2. -->
+    <param name="camera_id" type="str" value="/dev/video11" />
+    <param name="camera_backend" type="str" value="gstreamer" />
+    <param name="camera_width" value="1920" />
+    <param name="camera_height" value="1080" />
+    <param name="camera_fps" value="30.0" />
+    <param name="camera_fourcc" type="str" value="NV12" />
+    <param name="camera_buffer_size" value="1" />
+    <param name="camera_failure_threshold" value="3" />
+    <param name="camera_reconnect_delay" value="1.0" />
+    <param name="camera_stale_timeout" value="1.0" />
+    <!-- Keep zero until the OV13855/RKISP delivery delay is measured. -->
+    <param name="camera_capture_latency_sec" value="0.0" />
+    <param name="show_image" value="false" />
+
+    <!-- Full-frame Task1 RKNN inference.  Class IDs 0..11 are published to
+         the synchronized controller protocol without polygon/template
+         preprocessing. -->
+    <param name="model_path" type="str" value="$(arg model_path)" />
+    <param name="yolo_conf" value="$(arg yolo_conf)" />
+    <param name="yolo_nms" value="0.45" />
+    <param name="yolo_input_size" value="640" />
+    <param name="yolo_preprocess_mode" type="str" value="stretch" />
+    <rosparam param="class_names">[machine_gunner, rocketeer, multirotor, fixed_wing, truck, air_defense, tank, helicopter, fighter, transport, recon, bomber]</rosparam>
+    <param name="multi_target_min_confidence"
+           value="$(arg output_confidence)" />
+    <param name="target_lock_distance_px" value="250.0" />
+    <param name="target_lock_lost_frames" value="5" />
+  </node>
+
+  <!-- ================================================================
+       Main flight controller: the only owner of the PX4 MAVLink link.
+       ================================================================ -->
+  <node pkg="vision_uav"
+        type="control_node_offboard_direct_mavlink_ph.py"
+        name="control_node_offboard"
+        output="screen"
+        respawn="false">
+
+    <param name="mavlink_device" value="$(arg mavlink_device)" />
+    <param name="mavlink_baud" value="$(arg mavlink_baud)" />
+    <param name="takeoff_wp_seq" value="$(arg takeoff_wp_seq)" />
+    <!-- Previous-waypoint to current-waypoint virtual-line tracking. -->
+    <param name="navigation_line_tracking_enabled"
+           value="$(arg navigation_line_tracking_enabled)" />
+    <param name="navigation_line_lookahead"
+           value="$(arg navigation_line_lookahead)" />
+    <param name="navigation_line_max_intercept_angle_deg"
+           value="$(arg navigation_line_max_intercept_angle_deg)" />
+    <param name="navigation_line_min_length"
+           value="$(arg navigation_line_min_length)" />
+    <param name="navigation_line_pass_cross_track"
+           value="$(arg navigation_line_pass_cross_track)" />
+    <!-- A survey cycle contains every configured visual leg.  If the first
+         cycle ends with too few valid GPS-qualified classes, return to the
+         retained navigation item immediately preceding the first visual
+         start and repeat the complete survey flow once. -->
+    <rosparam param="vision_windows"
+              subst_value="true">$(arg vision_windows)</rosparam>
+    <param name="survey_retry_enabled" value="true" />
+    <param name="survey_max_cycles" value="2" />
+    <!-- With zero targets after cycle two, attack the polygon centroid of
+         the four unique endpoints derived from vision_windows.  With one or
+         more targets, both complete and final partial surveys select the
+         valid class having the largest class ID. -->
+    <param name="vision_min_confidence" value="$(arg min_confidence)" />
+    <!-- Re-send all GPS-qualified target numbers to QGC so the result stays
+         visible even after the first target notification disappears. -->
+    <param name="qgc_target_summary_interval" value="3.0" />
+
+    <!-- OV13855 temporary pinhole calibration for the active
+         1920x1080 stream and an explicitly horizontal 80-degree FOV.
+         The camera optical axis is mounted vertically downward (90deg). -->
+    <param name="camera_image_width" value="1920" />
+    <param name="camera_image_height" value="1080" />
+    <param name="camera_horizontal_fov_deg" value="80.0" />
+    <param name="camera_vertical_fov_deg" value="50.5" />
+    <param name="camera_fx" value="1144.1" />
+    <param name="camera_fy" value="1144.1" />
+    <param name="camera_mount_down_deg" value="90.0" />
+
+    <!-- Survey acceptance and attack geometry. -->
+    <!-- The competition field is assumed level with PX4 Home.  Therefore an
+         attack height of 15 m relative to Home is also about 15 m AGL. -->
+    <param name="target_ground_relative_alt" value="0.0" />
+    <param name="attack_relative_altitude" value="15.0" />
+    <param name="target_geo_min_confidence" value="0.50" />
+    <param name="target_class_confirm_frames" value="1" />
+    <param name="target_min_samples" value="1" />
+    <param name="target_sample_interval" value="0.05" />
+    <param name="target_cluster_radius" value="8.0" />
+    <param name="attack_required_classes" value="3" />
+    <!-- If false positives produce more than three GPS-qualified classes,
+         expose only the three classes with the highest median confidence. -->
+    <param name="target_max_output_classes" value="3" />
+    <param name="attack_entry_distance"
+           value="$(arg attack_entry_distance)" />
+    <param name="attack_start_after_wp_seq"
+           value="$(arg attack_start_after_wp_seq)" />
+    <param name="attack_exit_distance" value="20.0" />
+    <param name="attack_max_passes" value="$(arg attack_max_passes)" />
+
+    <!-- Enable the survey-target selection and ATTACK_RUN state machine. -->
+    <param name="attack_enabled" value="$(arg attack_enabled)" />
+    <param name="attack_require_payload_ready"
+           value="$(arg attack_require_payload_ready)" />
+    <param name="attack_drop_enable_topic"
+           value="/attack/drop_enable" />
+    <param name="attack_selected_class_topic"
+           value="/attack/selected_class" />
+
+    <!-- Keep companion messages visible in QGroundControl. -->
+    <param name="qgc_statustext_enabled" value="true" />
+
+    <!-- Payload bridge.  The main controller performs the authoritative
+         state/mode/telemetry/pilot-override checks before commanding PX4. -->
+    <param name="payload_release_enabled"
+           value="$(arg payload_bridge_enabled)" />
+    <!-- Main-controller ballistic release owns the drop decision. -->
+    <param name="payload_accept_external_requests" value="false" />
+    <param name="ballistic_drop_enabled" value="true" />
+    <param name="ballistic_gravity" value="9.80665" />
+    <param name="ballistic_release_delay" value="0.0" />
+    <param name="ballistic_distance_scale" value="1.0" />
+    <param name="ballistic_release_lead"
+           value="$(arg ballistic_release_lead)" />
+    <param name="ballistic_min_height" value="3.0" />
+    <param name="ballistic_min_groundspeed" value="3.0" />
+    <param name="ballistic_max_cross_track"
+           value="$(arg first_pass_max_cross_track)" />
+    <param name="ballistic_first_pass_max_impact_error"
+           value="$(arg first_pass_max_impact_error)" />
+    <param name="ballistic_retry_max_cross_track"
+           value="$(arg retry_pass_max_cross_track)" />
+    <param name="ballistic_entry_margin" value="15.0" />
+    <param name="ballistic_design_groundspeed" value="15.0" />
+    <param name="payload_request_topic" value="/payload/drop_request" />
+    <param name="payload_result_topic" value="/payload/drop_result" />
+    <param name="payload_status_topic" value="/payload/drop_status" />
+    <param name="payload_actuator_index"
+           value="$(arg payload_actuator_index)" />
+    <param name="payload_safe_value"
+           value="$(arg payload_safe_value)" />
+    <param name="payload_release_value"
+           value="$(arg payload_release_value)" />
+    <!-- After PX4 accepts release, keep refreshing +1.0 for two seconds.
+         The controller remains in ATTACK_RUN during this interval and never
+         commands an automatic return to payload_safe_value. -->
+    <param name="payload_release_hold_duration" value="2.0" />
+    <param name="payload_release_repeat_interval" value="0.2" />
+    <param name="payload_require_vision_enabled" value="true" />
+    <rosparam param="payload_allowed_states">[ATTACK_RUN]</rosparam>
+    <rosparam param="payload_allowed_modes">[OFFBOARD]</rosparam>
+    <param name="payload_request_timeout" value="0.75" />
+    <param name="payload_command_timeout" value="1.0" />
+    <param name="payload_command_retries" value="3" />
+
+    <!-- Never enable the Gazebo-only force-disarm path on real hardware. -->
+    <param name="simulation_force_disarm" value="false" />
+  </node>
+
+  <!-- ================================================================
+       Independent vision/PID payload decision node.
+       It publishes only a Boolean release request in ros_request mode.
+       ================================================================ -->
+  <node if="$(arg drop_decision_enabled)"
+        pkg="vision_uav"
+        type="payload_drop_node_ros1.py"
+        name="payload_drop"
+        output="screen"
+        respawn="false">
+
+    <param name="enabled" value="$(arg drop_decision_enabled)" />
+    <param name="backend" value="$(arg drop_backend)" />
+    <param name="vision_topic" value="/vision/error" />
+    <param name="require_attack_authorization" value="true" />
+    <param name="attack_enable_topic" value="/attack/drop_enable" />
+    <param name="selected_class_topic" value="/attack/selected_class" />
+    <param name="release_request_topic" value="/payload/drop_request" />
+    <param name="release_result_topic" value="/payload/drop_result" />
+    <param name="release_result_timeout" value="2.0" />
+
+    <!-- ros_request delegates flight-state authorization to the main node. -->
+    <param name="require_vehicle_state" value="false" />
+
+    <!-- Vision/target filter. -->
+    <param name="required_number" value="$(arg required_number)" />
+    <param name="min_confidence" value="$(arg min_confidence)" />
+    <param name="message_timeout" value="0.50" />
+    <param name="required_stable_frames" value="2" />
+
+    <!-- Calibrate these values in Gazebo before operating the actuator. -->
+    <param name="dx_setpoint_px" value="$(arg dx_setpoint_px)" />
+    <param name="release_dy_px" value="$(arg release_dy_px)" />
+    <param name="dx_outer_px" value="40.0" />
+    <param name="dy_outer_px" value="50.0" />
+    <param name="readiness_threshold" value="0.70" />
+    <param name="approach_direction" value="$(arg approach_direction)" />
+
+    <!-- PID outputs measure target centering/stability only. -->
+    <param name="pid_x_kp" value="1.0" />
+    <param name="pid_x_ki" value="0.0" />
+    <param name="pid_x_kd" value="0.02" />
+    <param name="pid_y_kp" value="1.0" />
+    <param name="pid_y_ki" value="0.0" />
+    <param name="pid_y_kd" value="0.02" />
+    <param name="pid_x_outer" value="100.0" />
+    <param name="pid_y_outer" value="120.0" />
+
+    <!-- Used only by mavros/dry_run.  In ros_request mode the main node's
+         actuator settings above are authoritative. -->
+    <param name="actuator_index" value="$(arg payload_actuator_index)" />
+    <param name="release_value" value="$(arg payload_release_value)" />
+    <param name="return_to_safe" value="false" />
+  </node>
+</launch>

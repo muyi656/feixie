@@ -1,0 +1,242 @@
+{
+  "bundle_name": "CUADC_三套程序交接包_20261221",
+  "date": "2026-12-21",
+  "timezone": "Asia/Shanghai",
+  "scope": "Current desktop source snapshot of the PH-image, red-digit and blue-digit alternatives",
+  "file_count": 46,
+  "excludes_from_hashes": [
+    "audit/file_manifest.json"
+  ],
+  "files": [
+    {
+      "path": "audit/dependency_map.json",
+      "bytes": 5929,
+      "sha256": "f7e78fe5058bd8418fa0990037fe96d273b4cdacbb40031f4fa8d41d2dcf320f"
+    },
+    {
+      "path": "audit/known_issues.json",
+      "bytes": 3204,
+      "sha256": "7f447b8bd491f55c3cb8f7845dd7391a04165df90fe4dd24c50b0ae54a8c743a"
+    },
+    {
+      "path": "audit/launch_defaults.json",
+      "bytes": 22742,
+      "sha256": "26a34c1d355e33f859a965bdecbdb1edf79f8f7766ef19bd7a3c0312a93965a7"
+    },
+    {
+      "path": "audit/snapshot_validation.json",
+      "bytes": 548,
+      "sha256": "f153114b94b78218b0e7837d2bc443ec29f587560f7f6594e3335a10f6f513c2"
+    },
+    {
+      "path": "audit/verify_bundle.py",
+      "bytes": 677,
+      "sha256": "e1509d0097b5555e982392bfa19640fd22ae621308d1af9a7ef36bee9ef6faaf"
+    },
+    {
+      "path": "docs/FILE_INDEX.md",
+      "bytes": 2747,
+      "sha256": "efcbba52c2fae8db203cd648a06c9219e2c61b0a75e8a5cb0c06d9ae57b42f9c"
+    },
+    {
+      "path": "docs/三套程序交接说明.docx",
+      "bytes": 45872,
+      "sha256": "8dd96effcaab4508a6fcf853c80bf6e96987a26f6e475be8a22ac042ae364588"
+    },
+    {
+      "path": "docs/三套程序交接说明.md",
+      "bytes": 13925,
+      "sha256": "4ce371bb56a7f8a68d40fbdc0ea950e8a7cf132ea16ae11094f6469b37bf577f"
+    },
+    {
+      "path": "historical/README_FIRST_original.md",
+      "bytes": 15666,
+      "sha256": "f80fd44302a1a8df94e0e760a27abe57fe798b75400137a92512ea26e9a745aa"
+    },
+    {
+      "path": "NEW_CHAT_PROMPT.txt",
+      "bytes": 1145,
+      "sha256": "80980b719a8598ea142ba97b05b10ebc89eaaebc2c9001a08ac8f4aeb74e95e7"
+    },
+    {
+      "path": "README_FIRST.md",
+      "bytes": 3829,
+      "sha256": "650ac6938da310319dcbc21e2ec2f228a801365ebe7d990527d10b3746a2ad36"
+    },
+    {
+      "path": "source_snapshot/deployment_reference/mission.service",
+      "bytes": 1095,
+      "sha256": "65fed496a55dd4358bdfa1e21327a2200c37957c07e5fe1ac145baf4975bc6b5"
+    },
+    {
+      "path": "source_snapshot/deployment_reference/start_uav_ov13855.sh",
+      "bytes": 4244,
+      "sha256": "210de7f1f6c41ef211b8be2bdaf68db0020a348979bbc9dd0894a5c692f2263b"
+    },
+    {
+      "path": "source_snapshot/launch/vision.launch",
+      "bytes": 15818,
+      "sha256": "4bafff6e125169418baae30394d5bea8e1be10f4a12f8e4c4fedf50789dde68f"
+    },
+    {
+      "path": "source_snapshot/launch/vision_blue.launch",
+      "bytes": 15938,
+      "sha256": "c00f6f865a2e5843acfcc07f180207bfbea8d8083ee72a4ca8c6cf10668d6837"
+    },
+    {
+      "path": "source_snapshot/launch/vision_ph.launch",
+      "bytes": 15861,
+      "sha256": "379991d75c146031750823c92a1e5d8daba16a6c07d73cfdb1d4d53473bc3415"
+    },
+    {
+      "path": "source_snapshot/scripts/control_node_offboard_direct_mavlink.py",
+      "bytes": 224466,
+      "sha256": "36933c0ecbeff790bf51f3ea23fb3d7c6e2b3069ae64e2e164ad582275aca8f6"
+    },
+    {
+      "path": "source_snapshot/scripts/control_node_offboard_direct_mavlink_ph.py",
+      "bytes": 223500,
+      "sha256": "9b0e6430ec541247ec69a594c4a5b158777d992e88454aa52ec872713034e00b"
+    },
+    {
+      "path": "source_snapshot/scripts/digit_templates/0.png",
+      "bytes": 3151,
+      "sha256": "3cb5e0107ef5905751bd1e3ebc2f555da01042e77b5ca45914d8a329c2a1d895"
+    },
+    {
+      "path": "source_snapshot/scripts/digit_templates/1.png",
+      "bytes": 1626,
+      "sha256": "ba0398f341dcd16dfc95b0f15736a558d9def781908ba0f71b0f0eaac29a69ff"
+    },
+    {
+      "path": "source_snapshot/scripts/digit_templates/2.png",
+      "bytes": 2466,
+      "sha256": "0f984b00fea3a05a5c0864d7303ee34447286e26944d1c3aa7bcffa7960f1ce3"
+    },
+    {
+      "path": "source_snapshot/scripts/digit_templates/3.png",
+      "bytes": 2854,
+      "sha256": "e336ccb9e431e2fb0977fe17d5c7490b66b3f4811fd24ba5abb85e1be717a09b"
+    },
+    {
+      "path": "source_snapshot/scripts/digit_templates/4.png",
+      "bytes": 1991,
+      "sha256": "34c559a2d54da941b6d4af915faeaa66e493524d5f7c55a2152151222f6e978e"
+    },
+    {
+      "path": "source_snapshot/scripts/digit_templates/5.png",
+      "bytes": 2593,
+      "sha256": "4bae6c3ad1fabbb69353064d4abce19ccbb44f4e2699eac1f2098b5b6eb8c4d4"
+    },
+    {
+      "path": "source_snapshot/scripts/digit_templates/5_field_20261016.png",
+      "bytes": 558,
+      "sha256": "6a2351e30166039112fd475b21b9d7d4f1279d99ee17a55cb7fbff301a1bb06a"
+    },
+    {
+      "path": "source_snapshot/scripts/digit_templates/6.png",
+      "bytes": 2756,
+      "sha256": "b65dd0a426bf3902dd9cdd855e0d127c8338f0a8af3f08d929c39c3ca6269587"
+    },
+    {
+      "path": "source_snapshot/scripts/digit_templates/7.png",
+      "bytes": 1911,
+      "sha256": "7b69952a35037421e36fc7d340a1fcfb96f60a7295c4263c25d4b26b718ed4a9"
+    },
+    {
+      "path": "source_snapshot/scripts/digit_templates/8.png",
+      "bytes": 3153,
+      "sha256": "4f01d68c8ae243be6bf6d27c5264d673f56a459ec7897229b494aab59e4f85f1"
+    },
+    {
+      "path": "source_snapshot/scripts/digit_templates/9.png",
+      "bytes": 2754,
+      "sha256": "6567f830552e2b665c0046d417f8c556f91656e3b9f91cf51ad3db4fb84db524"
+    },
+    {
+      "path": "source_snapshot/scripts/payload_drop_node_ros1.py",
+      "bytes": 25283,
+      "sha256": "9dc06ef8339ee5fb5dbc3d7038968cc342c772dbfaaa7d2e37f846a54bea3f8a"
+    },
+    {
+      "path": "source_snapshot/scripts/pid.py",
+      "bytes": 4239,
+      "sha256": "a039a455c8b6eae09a23f6d91cb8372376971910475f4c7c356c72b691071616"
+    },
+    {
+      "path": "source_snapshot/scripts/task1_v4m_best.rknn",
+      "bytes": 54797046,
+      "sha256": "6b8e2d5f986639aadb21b410df282e9b93fc0bed721ae6307667016d7470dd17"
+    },
+    {
+      "path": "source_snapshot/scripts/template_digit_recognizer.py",
+      "bytes": 49437,
+      "sha256": "95869e4365315fd8b2cb4433bc2803f5199590a938fa684df0e3ee735800438c"
+    },
+    {
+      "path": "source_snapshot/scripts/template_digit_recognizer_blue_square_triangle.py",
+      "bytes": 3382,
+      "sha256": "0af2118be4dbffb7d81cff4ec703c14e2db15f1f637eaaa65824680184b8ce1b"
+    },
+    {
+      "path": "source_snapshot/scripts/template_digit_recognizer_square_triangle.py",
+      "bytes": 6091,
+      "sha256": "f2074ad5084e0f21beb21291eef17e697cf5d1bd749b53d563109cd6b1a2b85f"
+    },
+    {
+      "path": "source_snapshot/scripts/vision_detector_fullframe_yolov8_multi.py",
+      "bytes": 6711,
+      "sha256": "0de3bf955336c463dd3aeeb4e5d3d281500ce62cb659a4c41431c8cff444c997"
+    },
+    {
+      "path": "source_snapshot/scripts/vision_detector_template_digits.py",
+      "bytes": 7800,
+      "sha256": "9144f7501614774afc4bc12a296ed29274bba98ecba6e51ef864e113ec59c6ce"
+    },
+    {
+      "path": "source_snapshot/scripts/vision_detector_template_digits_blue.py",
+      "bytes": 1989,
+      "sha256": "06fa8acb5ca4f2e8b93a864360bf6f06b2edf7f61caabf1ecb0998185f5026ef"
+    },
+    {
+      "path": "source_snapshot/scripts/vision_detector_template_digits_square_triangle.py",
+      "bytes": 620,
+      "sha256": "57e6e98938b27b88c5aa4ebdc9a60c7ddae5a5c22b5a745c4c49c34a9d9c2f00"
+    },
+    {
+      "path": "source_snapshot/scripts/vision_node_fullframe_yolov8_time_synced.py",
+      "bytes": 2344,
+      "sha256": "3e5fd833d3d3d9878a3c5313cad937b4986aaeb7f0771a8760290d67dbabbd33"
+    },
+    {
+      "path": "source_snapshot/scripts/vision_node_template_digits_blue_common.py",
+      "bytes": 4979,
+      "sha256": "b1346caac0e82cd913ce00afb29008f75d5d868e9e3a7dd6ae0df0fa719fdf72"
+    },
+    {
+      "path": "source_snapshot/scripts/vision_node_template_digits_cyan_time_synced.py",
+      "bytes": 708,
+      "sha256": "b1944b8cbb9bfeeb39927c1098f60ec2deb73cd327a8e3261e4ed84e64931138"
+    },
+    {
+      "path": "source_snapshot/scripts/vision_node_template_digits_deepblue_time_synced.py",
+      "bytes": 466,
+      "sha256": "c0a598e27f53c37c3f67390b27d2a376ede765829e2dcd19e41554606f8bf31f"
+    },
+    {
+      "path": "source_snapshot/scripts/vision_node_template_digits_square_triangle_time_synced.py",
+      "bytes": 3072,
+      "sha256": "f96713c1d2e819c825d6aa681994d664248519f98c86828d77f34ca25e056c17"
+    },
+    {
+      "path": "source_snapshot/scripts/vision_node_time_synced.py",
+      "bytes": 29100,
+      "sha256": "2593de800993bee9103547bae5858cdda5780dcb77c9cf1c29fcb8736effbbd0"
+    },
+    {
+      "path": "source_snapshot/scripts/yolov8_rknn_detector.py",
+      "bytes": 22481,
+      "sha256": "4bdfb9dc0866fbebcc7a39a16cee9a8774d2f2e88a69ba632cf8d1808000db20"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+请先解压并阅读 README_FIRST.md 和 docs/三套程序交接说明.md，再检查 source_snapshot/launch 下的 vision_ph.launch、vision.launch、vision_blue.launch。它们分别是图像靶标 RKNN 识别、红色数字模板识别和浅蓝数字模板识别三套入口。请按 launch 实际 node type 追踪对应视觉入口、检测器、识别器、共用 vision_node_time_synced.py 及主控制器，不要仅凭旧 README 或文件名判断版本。
+
+我最近确认的展示进度是只能进行固定航线飞行；现有源码仍有定位、生成投放航线和载荷控制模块，launch 默认开启情况需单独核对，不能把源码能力当作已完成实机验证。项目背景为竞赛，载荷为 300 mL 水瓶。
+
+包内运行文件、模型和模板保留原样。请特别注意：红蓝共享基础模块，PH 控制器单独维护；深蓝脚本没有专用 launch；ROS 包构建文件和 VisionError.msg 没有包含；deployment_reference 的默认启动入口与现行文件不一致。先用三段话概括三套程序的用途、共用关系与交接边界，再继续处理我的具体问题。

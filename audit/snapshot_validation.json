@@ -1,0 +1,19 @@
+{
+  "status": "static_checks_passed",
+  "source_files_byte_identical": 36,
+  "python_scripts_ast_parsed": 18,
+  "launch_xml_parsed": 3,
+  "digit_templates": 11,
+  "model_bytes": 54797046,
+  "missing_catkin_files": [
+    "package.xml",
+    "CMakeLists.txt",
+    "msg/VisionError.msg"
+  ],
+  "runtime_tests": "not performed; no ROS, camera, RKNN or flight controller was started",
+  "document_review": {
+    "pages": 7,
+    "renderer": "Microsoft Word PDF export and bundled Poppler",
+    "every_page_visually_inspected": true
+  }
+}

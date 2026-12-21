@@ -1,0 +1,38 @@
+[Unit]
+Description=OrangePi CUADC Mission with OV13855 CAM2
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=orangepi
+Group=orangepi
+SupplementaryGroups=video dialout
+WorkingDirectory=/home/orangepi/yolo_ws
+
+Environment=PYTHONUNBUFFERED=1
+Environment=ROS_SETUP=/opt/ros/noetic/setup.bash
+Environment=WORKSPACE_SETUP=/home/orangepi/yolo_ws/devel/setup.bash
+Environment=PX4_DEVICE=/dev/serial/by-id/usb-CUAV_PX4_CUAV_7_Nano_0-if00
+Environment=CAMERA_DEVICE=/dev/video11
+Environment=CAMERA_WIDTH=1920
+Environment=CAMERA_HEIGHT=1080
+Environment=CAMERA_FPS=30
+Environment=DEVICE_WAIT_SECONDS=60
+Environment=ROS_PACKAGE=vision_uav
+Environment=ROS_LAUNCH_FILE=vision_fullframe_rknn.launch
+Environment=RKNN_MODEL_PATH=/home/orangepi/yolo_ws/src/vision_uav/scripts/task1_v4m_best.rknn
+
+ExecStart=/bin/bash /home/orangepi/yolo_ws/src/vision_uav/scripts/start_uav_ov13855.sh
+Restart=always
+RestartSec=10
+KillSignal=SIGINT
+KillMode=control-group
+TimeoutStopSec=20
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
